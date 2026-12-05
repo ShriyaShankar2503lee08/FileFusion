@@ -1,0 +1,42 @@
+{% if not fragment %}<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Your PDF is ready – FileFusion</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+  <script>
+    (function () {
+      var saved = null;
+      try { saved = localStorage.getItem('ff-theme'); } catch (e) {}
+      var dark = saved ? saved === 'dark' : window.matchMedia('(prefers-color-scheme: dark)').matches;
+      document.documentElement.setAttribute('data-theme', dark ? 'dark' : 'light');
+    })();
+  </script>
+</head>
+<body class="standalone">
+<div class="wrap" style="padding-top:48px">
+{% endif %}
+<div class="result-card" data-token="{{ rec.token }}" data-filename="{{ stored_name }}">
+  <div class="result-check" aria-hidden="true">
+    <svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>
+  </div>
+  <h2>Your PDF is ready</h2>
+  <p class="result-name">{{ rec.download_name }}</p>
+  <dl class="result-stats">
+    <div><dt>Files combined</dt><dd>{{ rec.files }}</dd></div>
+    <div><dt>Total pages</dt><dd>{{ rec.pages }}</dd></div>
+    <div><dt>File size</dt><dd>{{ size_text }}</dd></div>
+  </dl>
+  <div class="result-actions">
+    <a class="btn btn-primary btn-lg" href="{{ url_for('download', filename=stored_name) }}" download>Download PDF</a>
+    <a class="btn btn-ghost" href="{{ url_for('download', filename=stored_name, inline=1) }}" target="_blank" rel="noopener" data-action="preview-result">Preview</a>
+    <a class="btn btn-ghost" href="{{ url_for('index') }}" data-action="new-batch">Convert Another Batch</a>
+  </div>
+  <p class="fineprint">This file is deleted automatically after {{ ttl }} minutes of inactivity.</p>
+</div>
+{% if not fragment %}
+</div>
+</body>
+</html>
+{% endif %}
